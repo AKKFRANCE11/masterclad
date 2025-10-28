@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTERCLAD - Интернет магазин</title>
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/findsans-pro');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* <CHANGE> Added loading screen styles */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: 12px;
+            color: #ff8c00;
+            text-shadow: 0 0 30px rgba(255, 165, 0, 0.8);
+            animation: pulse 1.5s ease-in-out infinite;
+            margin-bottom: 30px;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #333;
+            border-top: 4px solid #ff8c00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* </CHANGE> */
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        body.light-theme ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff8c00 0%, #ffa500 100%);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ffa500 0%, #ffb733 100%);
+            background-clip: padding-box;
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #ff8c00 #1a1a1a;
+        }
+
+        body.light-theme * {
+            scrollbar-color: #ff8c00 #f0f0f0;
+        }
+
+        body {
+            font-family: 'FindSans Pro Bold', 'Roboto', sans-serif;
+            font-weight: 700;
+            background: #000;
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.light-theme {
+            background: #f5f5f5;
+            color: #000;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 200px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        /* <CHANGE> Updated title to MASTERCLAD */
+        h1 {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 8px;
+            text-shadow: 0 0 20px rgba(255, 165, 0, 0.8);
+            margin-bottom: 10px;
+        }
+        /* </CHANGE> */
+
+        .subtitle {
+            font-size: 18px;
+            color: #ff8c00;
+            letter-spacing: 2px;
+        }
+
+        .cart-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff8c00;
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(255, 165, 0, 0.5);
+            transition: transform 0.3s;
+        }
+
+        .cart-button:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: red;
+            color: #fff;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .balance-widget {
+            position: fixed;
+            top: 20px;
+            right: 100px;
+            background: #1a1a1a;
+            border: 2px solid #ff8c00;
+            border-radius: 16px;
+            padding: 12px 20px;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(255, 165, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 200px;
+        }
+
+        body.light-theme .balance-widget {
+            background: #fff;
+            color: #000;
+        }
+
+        .balance-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .balance-label {
+            font-size: 12px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        body.light-theme .balance-label {
+            color: #666;
+        }
+
+        .balance-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff8c00;
+        }
+
+        .topup-plus-button {
+            background: #ff8c00;
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .topup-plus-button:hover {
+            background: #ffa500;
+            transform: scale(1.1);
+            box-shadow: 0 2px 10px rgba(255, 165, 0, 0.5);
+        }
+
+        .products-container {
+            background: #1a1a1a;
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 60px;
+            box-shadow: 0 8px 40px rgba(255, 165, 0, 0.2);
+        }
+
+        body.light-theme .products-container {
+            background: #fff;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: #2a2a2a;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid #333;
+        }
+
+        body.light-theme .product-card {
+            background: #f9f9f9;
+            border-color: #e0e0e0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 30px rgba(255, 165, 0, 0.3);
+            border-color: #ff8c00;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            background: #000;
+            border-radius: 16px;
+            margin: 12px;
+            width: calc(100% - 24px);
+            height: 300px;
+        }
+
+        body.light-theme .product-image {
+            background: #fff;
+        }
+
+        .product-info {
+            padding: 24px;
+        }
+
+        .product-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        body.light-theme .product-name {
+            color: #000;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff8c00;
+            margin-bottom: 8px;
+        }
+
+        .product-price-crypto {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .buy-button {
+            width: 100%;
+            padding: 16px;
+            background: #ff8c00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .buy-button:hover {
+            background: #ffa500;
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(255, 165, 0, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            border: 2px solid #ff8c00;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        body.light-theme .modal-content {
+            background: #fff;
+            color: #000;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 32px;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.3s;
+        }
+
+        body.light-theme .modal-close {
+            color: #000;
+        }
+
+        .modal-close:hover {
+            color: #ff8c00;
+        }
+
+        .modal-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #ff8c00;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #ff8c00;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        body.light-theme .form-label {
+            color: #ff8c00;
+        }
+
+        .form-select, .form-input {
+            width: 100%;
+            padding: 16px;
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        body.light-theme .form-select,
+        body.light-theme .form-input {
+            background: #f5f5f5;
+            border-color: #ddd;
+            color: #000;
+        }
+
+        .form-select:focus,
+        .form-input:focus {
+            outline: none;
+            border-color: #ff8c00;
+            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .form-select:hover {
+            border-color: #ff8c00;
+        }
+
+        .form-select option {
+            background: #2a2a2a;
+            color: #fff;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        body.light-theme .form-select option {
+            background: #fff;
+            color: #000;
+        }
+
+        .cart-item {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        body.light-theme .cart-item {
+            background: #f5f5f5;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        body.light-theme .cart-item-name {
+            color: #000;
+        }
+
+        .cart-item-details {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        body.light-theme .cart-item-details {
+            color: #666;
+        }
+
+        .cart-item-price {
+            font-size: 20px;
+            color: #ff8c00;
+            font-weight: 700;
+        }
+
+        .remove-button {
+            background: #f44336;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 12px;
+        }
+
+        .cart-total {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 24px;
+            border: 2px solid #ff8c00;
+        }
+
+        body.light-theme .cart-total {
+            background: #f5f5f5;
+        }
+
+        .cart-total-label {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        body.light-theme .cart-total-label {
+            color: #666;
+        }
+
+        .cart-total-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ff8c00;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 18px;
+            background: #ff8c00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-button:hover {
+            background: #ffa500;
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(255, 165, 0, 0.5);
+        }
+
+        .submit-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .payment-container {
+            background: linear-gradient(135deg, #fafafa 0%, #fff 100%);
+            border-radius: 24px;
+            padding: 32px;
+            border: 3px solid #ffe814;
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .payment-amount {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 24px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-button {
+            width: 100%;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 16px;
+            background: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            color: #000;
+            cursor: pointer;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .payment-button:hover:not(:disabled) {
+            background: #f5f5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* <CHANGE> Added disabled payment button styles */
+        .payment-button:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .payment-button:disabled:hover {
+            transform: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-limit-notice {
+            font-size: 12px;
+            color: #f44336;
+            margin-top: 4px;
+            font-weight: 600;
+            text-align: center;
+        }
+        /* </CHANGE> */
+
+        .payment-button img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .payment-button.balance-pay {
+            background: linear-gradient(135deg, #ff8c00 0%, #ffa500 100%);
+            color: #000;
+            font-weight: 700;
+        }
+
+        .payment-button.balance-pay:hover {
+            background: linear-gradient(135deg, #ffa500 0%, #ffb733 100%);
+        }
+
+        .payment-button.balance-pay:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .crypto-selection {
+            margin-bottom: 20px;
+        }
+
+        .crypto-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .crypto-option {
+            padding: 16px 12px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .crypto-option:hover {
+            border-color: #ff8c00;
+            transform: translateY(-2px);
+        }
+
+        .crypto-option.selected {
+            border-color: #ff8c00;
+            background: #fff5e6;
+            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+        }
+
+        .crypto-option img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .copy-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid #ffe814;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .copy-box:hover {
+            background: #fffef0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .copy-box-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            letter-spacing: 1px;
+            word-break: break-all;
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .copy-button {
+            background: #ffe814;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #000;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .copy-button:hover {
+            background: #ffd700;
+        }
+
+        .copy-button.copied {
+            background: #90EE90;
+            color: #000;
+        }
+
+        .timer {
+            font-size: 28px;
+            font-weight: 700;
+            color: #000;
+            text-align: center;
+            background: #fff;
+            padding: 24px;
+            border-radius: 16px;
+            border: 3px solid #ffe814;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-payment-button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: #F08080;
+            color: #000;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-payment-button:hover {
+            background: #e07070;
+            transform: translateY(-2px);
+        }
+
+        .qr-code-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-code-container img {
+            width: 220px;
+            height: 220px;
+            border-radius: 12px;
+            border: 3px solid #ffe814;
+            background: #fff;
+            padding: 12px;
+        }
+
+        .crypto-amount-display {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            text-align: center;
+            border: 3px solid #ffe814;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .crypto-amount-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .crypto-amount-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff8c00;
+            word-break: break-all;
+        }
+
+        .crypto-network-display {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            border: 2px solid #ff8c00;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .crypto-network-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .crypto-network-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        /* <CHANGE> Added CryptoBot modal styles */
+        .cryptobot-info {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cryptobot-text {
+            font-size: 16px;
+            color: #000;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #ff8c00;
+        }
+
+        .cryptobot-button {
+            width: 100%;
+            padding: 18px;
+            background: #ff8c00;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cryptobot-button:hover {
+            background: #ffa500;
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(255, 165, 0, 0.5);
+        }
+        /* </CHANGE> */
+
+        .footer-section {
+            background: #1a1a1a;
+            padding: 40px;
+            margin-top: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            border-top: 2px solid #ff8c00;
+        }
+
+        body.light-theme .footer-section {
+            background: #fff;
+            border-top: 2px solid #ff8c00;
+        }
+
+        .footer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .footer-logo-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btc-rate {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff8c00;
+            padding: 12px 20px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            border: 2px solid #ff8c00;
+            white-space: nowrap;
+        }
+
+        body.light-theme .btc-rate {
+            background: #f5f5f5;
+        }
+
+        .footer-logos a {
+            transition: transform 0.3s;
+            display: block;
+        }
+
+        .footer-logos a:hover {
+            transform: scale(1.1);
+        }
+
+        .footer-logos img {
+            height: 60px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            color: #888;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        body.light-theme .footer-copyright {
+            color: #666;
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 80px;
+            height: 40px;
+            background: #333;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: 2px solid #ff8c00;
+        }
+
+        body.light-theme .theme-toggle {
+            background: #ddd;
+        }
+
+        .theme-toggle-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 28px;
+            height: 28px;
+            background: #ff8c00;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        body.light-theme .theme-toggle-slider {
+            transform: translateX(40px);
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(76, 175, 80, 0.9);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .copy-notification.show {
+            opacity: 1;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        body.light-theme .empty-cart {
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 42px;
+                letter-spacing: 4px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .products-container {
+                padding: 20px;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+
+            .modal-title {
+                font-size: 24px;
+            }
+
+            .footer-section {
+                padding: 30px 20px;
+            }
+
+            .footer-logos {
+                gap: 30px;
+                flex-direction: column;
+            }
+
+            .footer-logo-item {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .footer-logos img {
+                height: 45px;
+            }
+
+            .balance-widget {
+                right: 90px;
+                min-width: 150px;
+                padding: 10px 15px;
+            }
+
+            .balance-amount {
+                font-size: 20px;
+            }
+
+            .cart-button {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .crypto-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .loading-logo {
+                font-size: 48px;
+                letter-spacing: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- <CHANGE> Added loading screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">MASTERCLAD</div>
+        <div class="loading-spinner"></div>
+    </div>
+    <!-- </CHANGE> -->
+
+    <div class="copy-notification" id="copyNotification">Скопировано</div>
+
+    <div class="balance-widget">
+        <div class="balance-info">
+            <div class="balance-label">Баланс</div>
+            <div class="balance-amount" id="balanceAmount">0 ₽</div>
+        </div>
+        <button class="topup-plus-button" onclick="openTopUpModal()">+</button>
+    </div>
+
+    <button class="cart-button" onclick="openCart()">
+        🛒
+        <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <div class="container">
+        <header>
+            <!-- <CHANGE> Changed MASTER to MASTERCLAD -->
+            <h1>MASTERCLAD</h1>
+            <!-- </CHANGE> -->
+            <p class="subtitle">Премиум качество</p>
+        </header>
+
+        <div class="products-container">
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+    </div>
+
+    <div class="footer-section">
+        <div class="footer-logos">
+            <div class="footer-logo-item">
+                <div class="btc-rate" id="btcRateUSD">1 BTC = $115,418.00</div>
+                <a href="https://mega.nz" target="_blank">
+                    <img src="https://i.postimg.cc/XYVHmVSt/Mega-logo-Photoroom.png" alt="Mega">
+                </a>
+            </div>
+            
+            <div class="footer-logo-item">
+                <!-- <CHANGE> Added the srfb.png image -->
+                <a href="https://telegram.org" target="_blank">
+                    <img src="https://i.postimg.cc/g0dBRhHm/srfb.png" alt="Telegram">
+                </a>
+                <!-- </CHANGE> -->
+                <div class="btc-rate" id="btcRateRUB">1 BTC = 10,964,710 ₽</div>
+            </div>
+        </div>
+        
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <div class="theme-toggle-slider">
+                <span id="themeIcon">🌙</span>
+            </div>
+        </div>
+        
+        <div class="footer-copyright">
+            © 2025 MASTERCLAD. Все права защищены.
+        </div>
+    </div>
+
+    <div class="modal" id="addToCartModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAddToCartModal()">&times;</button>
+            <h2 class="modal-title" id="modalProductName"></h2>
+
+            <div class="form-group">
+                <label class="form-label" for="amount">Выберите граммовку</label>
+                <select class="form-select" id="amount" required>
+                </select>
+            </div>
+
+            <div class="cart-total">
+                <div class="cart-total-label">Цена:</div>
+                <div class="cart-total-amount" id="itemPrice">0 ₽</div>
+            </div>
+
+            <button class="submit-button" onclick="addToCart()">Добавить в корзину</button>
+        </div>
+    </div>
+
+    <div class="modal" id="topUpModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeTopUpModal()">&times;</button>
+            <h2 class="modal-title">Пополнить баланс</h2>
+
+            <div class="form-group">
+                <label class="form-label" for="topUpAmount">Сумма пополнения (₽)</label>
+                <input type="number" class="form-input" id="topUpAmount" placeholder="Введите сумму" min="100" step="100" required>
+            </div>
+
+            <button class="submit-button" onclick="proceedToTopUpPayment()">Перейти к оплате</button>
+        </div>
+    </div>
+
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeCart()">&times;</button>
+            <h2 class="modal-title">Корзина</h2>
+
+            <div id="cartItems"></div>
+
+            <div class="cart-total" id="cartTotalSection" style="display: none;">
+                <div class="cart-total-label">Итого:</div>
+                <div class="cart-total-amount" id="cartTotal">0 ₽</div>
+            </div>
+
+            <div id="checkoutForm" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="country">Страна</label>
+                    <select class="form-select" id="country" required onchange="updateCities()">
+                        <option value="">Выберите страну</option>
+                        <option value="russia">Россия</option>
+                        <option value="kazakhstan">Казахстан</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="city">Город</label>
+                    <select class="form-select" id="city" required onchange="updateDistricts()">
+                        <option value="">Сначала выберите страну</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="district">Район</label>
+                    <select class="form-select" id="district" required>
+                        <option value="">Сначала выберите город</option>
+                    </select>
+                </div>
+
+                <button class="submit-button" onclick="proceedToPayment()">Перейти к оплате</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closePayment()">&times;</button>
+            
+            <!-- <CHANGE> Updated payment main screen with limit checks -->
+            <div id="paymentMain" class="payment-container">
+                <div class="payment-amount" id="paymentAmount">К оплате 0₽</div>
+                
+                <button class="payment-button balance-pay" id="balancePayButton" onclick="payWithBalance()">
+                    💰 Оплатить с баланса
+                </button>
+
+                <button class="payment-button" id="cardPayButton" onclick="showPaymentMethod('card')">
+                    <img src="https://storage.googleapis.com/kaggle-datasets-images/5127273/8574580/6e92670f3ea70076264210e5da383d26/dataset-card.jpg?t=2025-01-08-06-28-43" alt="Card">
+                    <span>Tpay Оплата картой</span>
+                </button>
+                <div class="payment-limit-notice" id="cardLimitNotice" style="display: none;">Возможна оплата до 30,000 ₽</div>
+
+                <button class="payment-button" id="sbpPayButton" onclick="showPaymentMethod('sbp')">
+                    <img src="https://freesoft.ru/storage/images/740/7397/739608/739608_normal.png" alt="SBP">
+                    <span>Оплатить по СБП</span>
+                </button>
+                <div class="payment-limit-notice" id="sbpLimitNotice" style="display: none;">Возможна оплата до 30,000 ₽</div>
+
+                <button class="payment-button" onclick="showPaymentMethod('crypto')">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/USDT_Logo.png/2048px-USDT_Logo.png" alt="Crypto">
+                    <span>Оплатить криптовалютой</span>
+                </button>
+
+                <button class="payment-button" onclick="showPaymentMethod('cryptobot')">
+                    <img src="https://cdn4.telesco.pe/file/jyZSPwVZrTUGjPCjXsC-uqwCGD-4QVRQl9XLoAP-4fjK4TFkISBWy4-pvK4-QPX7T_oOKFK1ABxHwJ2nqQiY4oinJ7uCOH7r5Z2X78vu9xjgM9DSVv6PoOFaYleUx2EzR-1GvGt_k4MUJpr4_rTVbX8Oy5_KtfLIIOMQqAb5ieEciYNvkdyOLB39XdYwD1G3VJH8z9kEaI0_Kz8ecjKAsOdj2tz3v5MUBHXBk5LFKfmTI4gTPBPb7CrN6gPDmbp0m4ty_5u7FFnOX6pp_QFGyDsuThOQvP9tRCU6giCkkwdWj98nNbhBmDvGZUH2vsyJI4Z7qZylgTILnr0G8_gelQ.jpg" alt="CryptoBot" style="width: 40px; height: 40px; object-fit: cover;">
+                    <span>Оплатить через CryptoBot</span>
+                </button>
+            </div>
+            <!-- </CHANGE> -->
+
+            <div id="paymentCard" style="display: none;" class="payment-container">
+                <div class="payment-amount" id="paymentAmountCard">К оплате 0₽</div>
+                
+                <div class="copy-box" onclick="copyWithButton(this, '2204120127746416')">
+                    <span class="copy-box-text">2204 1201 2774 6416</span>
+                    <button class="copy-button">Копировать</button>
+                </div>
+
+                <div class="timer" id="timerCard">10:00</div>
+
+                <button class="back-payment-button" onclick="backToPaymentMain()">Назад</button>
+            </div>
+
+            <div id="paymentSbp" style="display: none;" class="payment-container">
+                <div class="payment-amount" id="paymentAmountSbp">К оплате 0₽</div>
+                
+                <div class="qr-code-container">
+                    <img src="https://i.postimg.cc/L5KXFGTM/QR-code-text-26-Oct-2025-154851-5872.png" alt="QR Code СБП">
+                </div>
+
+                <div class="copy-box" onclick="copyWithButton(this, '2204120127746416')">
+                    <span class="copy-box-text">2204120127746416</span>
+                    <button class="copy-button">Копировать</button>
+                </div>
+
+                <div class="timer" id="timerSbp">10:00</div>
+
+                <button class="back-payment-button" onclick="backToPaymentMain()">Назад</button>
+            </div>
+
+            <div id="paymentCrypto" style="display: none;" class="payment-container">
+                <div class="payment-amount" id="paymentAmountCrypto">К оплате 0₽</div>
+                
+                <div class="crypto-selection">
+                    <label style="display: block; text-align: center; font-weight: 700; margin-bottom: 12px; color: #000;">Выберите криптовалюту:</label>
+                    <div class="crypto-buttons">
+                        <div class="crypto-option selected" onclick="selectCrypto('BTC', this)">
+                            <img src="https://cdn4.iconfinder.com/data/icons/logos-and-brands/512/45_Bitcoin_logo_logos-512.png" alt="Bitcoin">
+                            <div>Bitcoin (BTC)</div>
+                        </div>
+                        <div class="crypto-option" onclick="selectCrypto('ETH', this)">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/ETHEREUM-YOUTUBE-PROFILE-PIC.png" alt="Ethereum">
+                            <div>Ethereum (ETH)</div>
+                        </div>
+                        <div class="crypto-option" onclick="selectCrypto('XMR', this)">
+                            <img src="https://images.seeklogo.com/logo-png/29/2/monero-xmr-logo-png_seeklogo-290112.png" alt="Monero">
+                            <div>Monero (XMR)</div>
+                        </div>
+                        <div class="crypto-option" onclick="selectCrypto('USDT', this)">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/USDT_Logo.png/2048px-USDT_Logo.png" alt="USDT">
+                            <div>Tether (USDT)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="crypto-amount-display">
+                    <div class="crypto-amount-label">Сумма к переводу:</div>
+                    <div class="crypto-amount-value" id="cryptoAmountValue">0 BTC</div>
+                </div>
+
+                <div class="crypto-network-display">
+                    <div class="crypto-network-label">Сеть перевода:</div>
+                    <div class="crypto-network-value" id="cryptoNetworkValue">Bitcoin Network</div>
+                </div>
+
+                <div class="qr-code-container">
+                    <img id="cryptoQR" src="https://i.postimg.cc/3J31GjTs/8p-nd-F-qrcode.png" alt="QR Code Crypto">
+                </div>
+                
+                <div class="copy-box" onclick="copyWithButton(this, document.getElementById('cryptoAddress').textContent)">
+                    <span class="copy-box-text" id="cryptoAddress">bc1qj956gjwtwvjqrt82xqumlgczjngjkmussq7lq9</span>
+                    <button class="copy-button">Копировать</button>
+                </div>
+
+                <div class="timer" id="timerCrypto">10:00</div>
+
+                <button class="back-payment-button" onclick="backToPaymentMain()">Назад</button>
+            </div>
+
+            <!-- <CHANGE> Added CryptoBot payment screen -->
+            <div id="paymentCryptoBot" style="display: none;" class="payment-container">
+                <div class="payment-amount" id="paymentAmountCryptoBot">К оплате 0₽</div>
+                
+                <div class="cryptobot-info">
+                    <div class="cryptobot-text">
+                        После перехода на CryptoBot вам будет нужно ввести сумму в USDT уже в боте
+                    </div>
+                    <button class="cryptobot-button" onclick="redirectToCryptoBot()">Оплатить</button>
+                </div>
+
+                <button class="back-payment-button" onclick="backToPaymentMain()" style="margin-top: 20px;">Назад</button>
+            </div>
+            <!-- </CHANGE> -->
+        </div>
+    </div>
+
+    <script>
+        const USD_RATE = 95;
+        const BTC_RATE = 115418;
+        const BTC_TO_RUB = BTC_RATE * USD_RATE;
+        const PAYMENT_LIMIT = 30000; // <CHANGE> Added payment limit constant
+
+        const cryptoRates = {
+            'BTC': 115418,
+            'ETH': 3200,
+            'XMR': 180,
+            'USDT': 1
+        };
+
+        const cryptoNetworks = {
+            'BTC': 'Bitcoin Network',
+            'ETH': 'Ethereum (ERC-20)',
+            'XMR': 'Monero Network',
+            'USDT': 'Tether (TRC-20)'
+        };
+
+        const cryptoAddresses = {
+            'BTC': 'bc1qj956gjwtwvjqrt82xqumlgczjngjkmussq7lq9',
+            'ETH': '0x74AB7b0f6467F0FB34CBD76972Fce206eac4ca3a',
+            'XMR': '----',
+            'USDT': 'TSq3ejw2RfQqggnjc9HWxG3GrLKbaZrSMa'
+        };
+
+        let userBalance = 0;
+        let currentPaymentAmount = 0;
+        let selectedCrypto = 'BTC';
+
+        const products = [
+            {
+                id: 1,
+                name: 'Жидкость для вейпа с ТГК',
+                image: 'https://i.postimg.cc/mrdJtX8R/2d13bc0f10014a8d06a21a9c191ca78ebb9762e74cf51da5578a5e5ccc619443.jpg',
+                basePrice: 4290,
+                baseAmount: 2,
+                unit: 'МЛ',
+                minAmount: 2,
+                maxAmount: 10,
+                step: 1,
+                description: 'Премиум качество, 2 МЛ'
+            },
+            {
+                id: 2,
+                name: 'Бошки',
+                image: 'https://i.ibb.co/KSZFXPj/9ec7809ed9444cf1fd379fb1f0e8e9b0d6f485bdac5a416c057f8a38df0e1940.jpg',
+                basePrice: 5790,
+                baseAmount: 3,
+                unit: 'г',
+                minAmount: 3,
+                maxAmount: 10,
+                step: 1,
+                description: 'Бошки, от 3г до 10г'
+            },
+            {
+                id: 3,
+                name: 'Мефедрон, крупные кристаллы',
+                image: 'https://i.postimg.cc/jqyc13PW/33c0f114a610ae725a68e1bce434989b7a36469a5cbc20320a2ea6c4805d845d.jpg',
+                basePrice: 2590,
+                baseAmount: 1,
+                unit: 'г',
+                minAmount: 1,
+                maxAmount: 15,
+                step: 1,
+                description: 'Мефедрон | крупные кристаллы [98.5%], до 15г'
+            },
+            {
+                id: 4,
+                name: 'Мефедрон мука',
+                image: 'https://ltdfoto.ru/images/2025/10/26/3122ee459696ab54d6888b11f2f1cfdb334e845dee7db1eb027d89984ebd8117.jpg',
+                basePrice: 2290,
+                baseAmount: 1,
+                unit: 'г',
+                minAmount: 1,
+                maxAmount: 20,
+                step: 1,
+                description: 'Мефедрон мука, до 20г'
+            },
+            {
+                id: 5,
+                name: 'Кокаин Колумбия',
+                image: 'https://ltdfoto.ru/images/2025/10/26/b080434e490110890d01b9fc69e99b423d80fb9caab59e5c0e8d589ab7b0c5f4.jpg',
+                basePrice: 6059,
+                baseAmount: 0.5,
+                unit: 'г',
+                minAmount: 0.5,
+                maxAmount: 15,
+                step: 0.5,
+                description: 'Кокаин колумбия VHQ, до 15г'
+            },
+            {
+                id: 6,
+                name: 'Экстази',
+                image: 'https://ltdfoto.ru/images/2025/10/26/cfda2aebd70e5446e63e207bb0ab92501861e481271862174280916cace2f958.jpg',
+                basePrice: 299590,
+                baseAmount: 1000,
+                unit: 'г',
+                minAmount: 1000,
+                maxAmount: 5000,
+                step: 100,
+                description: 'Экстази MIX, от 1000г до 5000г'
+            }
+        ];
+
+        const citiesData = {
+            russia: [
+                {
+                    name: 'Москва',
+                    districts: ['Центральный', 'Северный', 'Южный', 'Восточный', 'Западный', 'Северо-Восточный', 'Юго-Восточный', 'Северо-Западный', 'Юго-Западный', 'Зеленоградский', 'Арбат', 'Тверской', 'Таганский', 'Замоскворечье', 'Хамовники']
+                },
+                {
+                    name: 'Санкт-Петербург',
+                    districts: ['Адмиралтейский', 'Василеостровский', 'Выборгский', 'Калининский', 'Кировский', 'Колпинский', 'Красногвардейский', 'Красносельский', 'Московский', 'Невский', 'Петроградский', 'Приморский', 'Пушкинский', 'Фрунзенский', 'Центральный']
+                },
+                {
+                    name: 'Нижний Новгород',
+                    districts: ['Автозаводский', 'Канавинский', 'Ленинский', 'Московский', 'Нижегородский', 'Приокский', 'Советский', 'Сормовский', 'Верхне-Волжский', 'Заречный', 'Мещерский', 'Стрелка', 'Щербинки']
+                },
+                {
+                    name: 'Тюмень',
+                    districts: ['Калининский', 'Ленинский', 'Центральный', 'Восточный', 'Западный', 'Южный', 'Северный', 'Заречный', 'Тура']
+                },
+                {
+                    name: 'Омск',
+                    districts: ['Центральный', 'Кировский', 'Ленинский', 'Октябрьский', 'Советский', 'Куйбышевский', 'Первомайский', 'Железнодорожный', 'Заозерный', 'Левобережный']
+                },
+                {
+                    name: 'Новосибирск',
+                    districts: ['Центральный', 'Железнодорожный', 'Заельцовский', 'Калининский', 'Кировский', 'Ленинский', 'Октябрьский', 'Первомайский', 'Советский', 'Дзержинский', 'Академгородок', 'Краснообск', 'Бердск', 'Обь', 'Толмачево']
+                },
+                {
+                    name: 'Тольятти',
+                    districts: ['Автозаводский', 'Центральный', 'Комсомольский', 'Портовый', 'Шлюзовой', 'Федоровка', 'Жигулевское море', 'Ставрополь']
+                },
+                {
+                    name: 'Краснодар',
+                    districts: ['Западный', 'Карасунский', 'Прикубанский', 'Центральный', 'Фестивальный', 'Юбилейный', 'Энка', 'Пашковский', 'Славянский']
+                },
+                {
+                    name: 'Красноярск',
+                    districts: ['Железнодорожный', 'Кировский', 'Ленинский', 'Октябрьский', 'Свердловский', 'Советский', 'Центральный', 'Академгородок', 'Николаевка', 'Ветлужанка', 'Покровка', 'Северный', 'Взлетка']
+                },
+                {
+                    name: 'Магадан',
+                    districts: ['Центральный', 'Нагаевский', 'Портовый', 'Марчекан', 'Снежная Долина', 'Горняк', 'Сокол', 'Дукча']
+                },
+                {
+                    name: 'Якутск',
+                    districts: ['Центральный', 'Строительный', 'Автодорожный', 'Гагаринский', 'Промышленный', 'Сайсары', 'Марха', 'Хатассы', 'Кангалассы', 'Тулагино']
+                },
+                {
+                    name: 'Воркута',
+                    districts: ['Центральный', 'Северный', 'Южный', 'Рудник', 'Воргашор', 'Заполярный', 'Комсомольский', 'Советский']
+                },
+                {
+                    name: 'Воронеж',
+                    districts: ['Железнодорожный', 'Коминтерновский', 'Ленинский', 'Левобережный', 'Советский', 'Центральный', 'Северный', 'Придонской', 'Березовая Роща', 'Шилово', 'Подгорное']
+                },
+                {
+                    name: 'Луганск',
+                    districts: ['Артемовский', 'Жовтневый', 'Каменнобродский', 'Ленинский', 'Центральный', 'Южный', 'Западный', 'Восточный', 'Северный']
+                },
+                {
+                    name: 'Донецк',
+                    districts: ['Ворошиловский', 'Калининский', 'Киевский', 'Кировский', 'Куйбышевский', 'Ленинский', 'Петровский', 'Пролетарский', 'Буденновский', 'Центральный', 'Рутченковский', 'Текстильщик', 'Ветка']
+                },
+                {
+                    name: 'Сочи',
+                    districts: ['Центральный', 'Адлерский', 'Хостинский', 'Лазаревский', 'Красная Поляна', 'Мацеста', 'Дагомыс', 'Лоо', 'Кудепста', 'Имеретинский', 'Роза Хутор', 'Эсто-Садок', 'Аибга', 'Ахштырь', 'Веселое']
+                }
+            ],
+            kazakhstan: [
+                {
+                    name: 'Астана',
+                    districts: ['Алматинский', 'Байконурский', 'Есильский', 'Сарыаркинский', 'Центральный', 'Северный', 'Южный', 'Восточный', 'Западный', 'Промышленный', 'Нура', 'Ишим', 'Караоткель', 'Косшы', 'Акбулак']
+                },
+                {
+                    name: 'Алматы',
+                    districts: ['Алатауский', 'Алмалинский', 'Ауэзовский', 'Бостандыкский', 'Жетысуский', 'Медеуский', 'Наурызбайский', 'Турксибский', 'Центральный', 'Горный', 'Самал', 'Достык', 'Калкаман', 'Шанырак', 'Акбулак']
+                }
+            ]
+        };
+
+        let cart = [];
+        let currentProduct = null;
+        let timerInterval = null;
+
+        // <CHANGE> Added loading screen functionality
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1500);
+        });
+        // </CHANGE>
+
+        function calculatePrice(product, amount) {
+            const ratio = amount / product.baseAmount;
+            const discount = Math.pow(0.975, ratio - 1);
+            return Math.round(product.basePrice * ratio * discount);
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            products.forEach(product => {
+                const priceRUB = product.basePrice;
+                const priceUSD = (priceRUB / USD_RATE).toFixed(2);
+                const priceBTC = (priceRUB / USD_RATE / BTC_RATE).toFixed(8);
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/320x320/1a1a1a/ff8c00?text=${product.name}'">
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <div class="product-price">${priceRUB.toLocaleString('ru-RU')} ₽</div>
+                        <div class="product-price-crypto">
+                            <span>≈ $${priceUSD}</span>
+                            <span>≈ ${priceBTC} BTC</span>
+                        </div>
+                        <p class="product-description" style="color: #aaa; margin-bottom: 20px; line-height: 1.6;">${product.description}</p>
+                        <button class="buy-button" onclick="openAddToCartModal(${product.id})">Купить</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openAddToCartModal(productId) {
+            currentProduct = products.find(p => p.id === productId);
+            if (!currentProduct) return;
+
+            document.getElementById('modalProductName').textContent = currentProduct.name;
+            
+            const amountSelect = document.getElementById('amount');
+            amountSelect.innerHTML = '';
+            
+            for (let i = currentProduct.minAmount; i <= currentProduct.maxAmount; i += currentProduct.step) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${i} ${currentProduct.unit}`;
+                amountSelect.appendChild(option);
+            }
+
+            updateItemPrice();
+            document.getElementById('addToCartModal').classList.add('active');
+        }
+
+        function closeAddToCartModal() {
+            document.getElementById('addToCartModal').classList.remove('active');
+            currentProduct = null;
+        }
+
+        function updateItemPrice() {
+            if (!currentProduct) return;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const price = calculatePrice(currentProduct, amount);
+            document.getElementById('itemPrice').textContent = `${price.toLocaleString('ru-RU')} ₽`;
+        }
+
+        document.getElementById('amount').addEventListener('change', updateItemPrice);
+
+        function addToCart() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const price = calculatePrice(currentProduct, amount);
+
+            cart.push({
+                product: currentProduct,
+                amount: amount,
+                price: price
+            });
+
+            updateCartCount();
+            closeAddToCartModal();
+            showNotification('Товар добавлен в корзину');
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        function openCart() {
+            renderCart();
+            document.getElementById('cartModal').classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        function renderCart() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const cartTotalSection = document.getElementById('cartTotalSection');
+            const checkoutForm = document.getElementById('checkoutForm');
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<div class="empty-cart">Корзина пуста</div>';
+                cartTotalSection.style.display = 'none';
+                checkoutForm.style.display = 'none';
+                return;
+            }
+
+            cartItemsDiv.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.product.name}</div>
+                        <div class="cart-item-details">${item.amount} ${item.product.unit}</div>
+                    </div>
+                    <div class="cart-item-price">${item.price.toLocaleString('ru-RU')} ₽</div>
+                    <button class="remove-button" onclick="removeFromCart(${index})">✕</button>
+                `;
+                cartItemsDiv.appendChild(itemDiv);
+            });
+
+            document.getElementById('cartTotal').textContent = `${total.toLocaleString('ru-RU')} ₽`;
+            cartTotalSection.style.display = 'block';
+            checkoutForm.style.display = 'block';
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            renderCart();
+        }
+
+        function updateCities() {
+            const country = document.getElementById('country').value;
+            const citySelect = document.getElementById('city');
+            const districtSelect = document.getElementById('district');
+
+            citySelect.innerHTML = '<option value="">Выберите город</option>';
+            districtSelect.innerHTML = '<option value="">Сначала выберите город</option>';
+
+            if (country && citiesData[country]) {
+                citiesData[country].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city.name;
+                    option.textContent = city.name;
+                    citySelect.appendChild(option);
+                });
+            }
+        }
+
+        function updateDistricts() {
+            const country = document.getElementById('country').value;
+            const cityName = document.getElementById('city').value;
+            const districtSelect = document.getElementById('district');
+
+            districtSelect.innerHTML = '<option value="">Выберите район</option>';
+
+            if (country && cityName && citiesData[country]) {
+                const city = citiesData[country].find(c => c.name === cityName);
+                if (city) {
+                    city.districts.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district;
+                        option.textContent = district;
+                        districtSelect.appendChild(option);
+                    });
+                }
+            }
+        }
+
+        function proceedToPayment() {
+            const country = document.getElementById('country').value;
+            const city = document.getElementById('city').value;
+            const district = document.getElementById('district').value;
+
+            if (!country || !city || !district) {
+                alert('Пожалуйста, заполните все поля');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            currentPaymentAmount = total;
+            
+            updatePaymentAmounts();
+            updatePaymentLimits(); // <CHANGE> Added payment limit check
+            updateBalancePayButton();
+
+            closeCart();
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        // <CHANGE> Added function to update all payment amounts
+        function updatePaymentAmounts() {
+            const amountText = `К оплате ${currentPaymentAmount.toLocaleString('ru-RU')}₽`;
+            document.getElementById('paymentAmount').textContent = amountText;
+            document.getElementById('paymentAmountCard').textContent = amountText;
+            document.getElementById('paymentAmountSbp').textContent = amountText;
+            document.getElementById('paymentAmountCrypto').textContent = amountText;
+            document.getElementById('paymentAmountCryptoBot').textContent = amountText;
+        }
+        // </CHANGE>
+
+        // <CHANGE> Added function to check and disable payment methods based on limit
+        function updatePaymentLimits() {
+            const cardButton = document.getElementById('cardPayButton');
+            const sbpButton = document.getElementById('sbpPayButton');
+            const cardNotice = document.getElementById('cardLimitNotice');
+            const sbpNotice = document.getElementById('sbpLimitNotice');
+
+            if (currentPaymentAmount > PAYMENT_LIMIT) {
+                cardButton.disabled = true;
+                sbpButton.disabled = true;
+                cardNotice.style.display = 'block';
+                sbpNotice.style.display = 'block';
+            } else {
+                cardButton.disabled = false;
+                sbpButton.disabled = false;
+                cardNotice.style.display = 'none';
+                sbpNotice.style.display = 'none';
+            }
+        }
+        // </CHANGE>
+
+        function closePayment() {
+            document.getElementById('paymentModal').classList.remove('active');
+            clearInterval(timerInterval);
+        }
+
+        // <CHANGE> Updated showPaymentMethod to handle cryptobot
+        function showPaymentMethod(method) {
+            document.getElementById('paymentMain').style.display = 'none';
+            
+            if (method === 'card') {
+                if (currentPaymentAmount > PAYMENT_LIMIT) {
+                    alert('Оплата картой доступна только для сумм до 30,000 ₽');
+                    backToPaymentMain();
+                    return;
+                }
+                document.getElementById('paymentCard').style.display = 'block';
+                startTimer('timerCard');
+            } else if (method === 'sbp') {
+                if (currentPaymentAmount > PAYMENT_LIMIT) {
+                    alert('Оплата по СБП доступна только для сумм до 30,000 ₽');
+                    backToPaymentMain();
+                    return;
+                }
+                document.getElementById('paymentSbp').style.display = 'block';
+                startTimer('timerSbp');
+            } else if (method === 'crypto') {
+                document.getElementById('paymentCrypto').style.display = 'block';
+                updateCryptoPayment();
+                startTimer('timerCrypto');
+            } else if (method === 'cryptobot') {
+                document.getElementById('paymentCryptoBot').style.display = 'block';
+            }
+        }
+        // </CHANGE>
+
+        // <CHANGE> Updated backToPaymentMain to handle cryptobot
+        function backToPaymentMain() {
+            document.getElementById('paymentCard').style.display = 'none';
+            document.getElementById('paymentSbp').style.display = 'none';
+            document.getElementById('paymentCrypto').style.display = 'none';
+            document.getElementById('paymentCryptoBot').style.display = 'none';
+            document.getElementById('paymentMain').style.display = 'block';
+            clearInterval(timerInterval);
+        }
+        // </CHANGE>
+
+        // <CHANGE> Added CryptoBot redirect function
+        function redirectToCryptoBot() {
+            window.open('http://t.me/send?start=IVC1RvnZnd43', '_blank');
+        }
+        // </CHANGE>
+
+        function selectCrypto(crypto, element) {
+            selectedCrypto = crypto;
+            
+            document.querySelectorAll('.crypto-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            updateCryptoPayment();
+        }
+
+        function updateCryptoPayment() {
+            const address = cryptoAddresses[selectedCrypto];
+            const network = cryptoNetworks[selectedCrypto];
+            const rate = cryptoRates[selectedCrypto];
+            
+            document.getElementById('cryptoAddress').textContent = address;
+            document.getElementById('cryptoNetworkValue').textContent = network;
+            
+            const amountInUSD = currentPaymentAmount / USD_RATE;
+            const cryptoAmount = amountInUSD / rate;
+            
+            let formattedAmount;
+            if (selectedCrypto === 'BTC') {
+                formattedAmount = cryptoAmount.toFixed(8) + ' BTC';
+            } else if (selectedCrypto === 'ETH') {
+                formattedAmount = cryptoAmount.toFixed(6) + ' ETH';
+            } else if (selectedCrypto === 'XMR') {
+                formattedAmount = cryptoAmount.toFixed(6) + ' XMR';
+            } else if (selectedCrypto === 'USDT') {
+                formattedAmount = amountInUSD.toFixed(2) + ' USDT';
+            }
+            
+            document.getElementById('cryptoAmountValue').textContent = formattedAmount;
+        }
+
+        function startTimer(timerId) {
+            let timeLeft = 600;
+            const timerElement = document.getElementById(timerId);
+            
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Время на оплату истекло');
+                    backToPaymentMain();
+                }
+            }, 1000);
+        }
+
+        function copyWithButton(element, text) {
+            const button = element.querySelector('.copy-button');
+            const originalText = button.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = 'Скопировано';
+                button.classList.add('copied');
+                showNotification('Скопировано');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 3000);
+            });
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('copyNotification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (document.body.classList.contains('light-theme')) {
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function updateBalanceDisplay() {
+            document.getElementById('balanceAmount').textContent = `${userBalance.toLocaleString('ru-RU')} ₽`;
+            localStorage.setItem('userBalance', userBalance);
+        }
+
+        function updateBalancePayButton() {
+            const button = document.getElementById('balancePayButton');
+            if (userBalance >= currentPaymentAmount) {
+                button.disabled = false;
+                button.textContent = '💰 Оплатить с баланса';
+            } else {
+                button.disabled = true;
+                button.textContent = `💰 Недостаточно средств (не хватает ${(currentPaymentAmount - userBalance).toLocaleString('ru-RU')} ₽)`;
+            }
+        }
+
+        function openTopUpModal() {
+            document.getElementById('topUpModal').classList.add('active');
+        }
+
+        function closeTopUpModal() {
+            document.getElementById('topUpModal').classList.remove('active');
+        }
+
+        function proceedToTopUpPayment() {
+            const amount = parseFloat(document.getElementById('topUpAmount').value);
+            
+            if (!amount || amount < 100) {
+                alert('Минимальная сумма пополнения 100 ₽');
+                return;
+            }
+
+            currentPaymentAmount = amount;
+            
+            updatePaymentAmounts();
+            updatePaymentLimits(); // <CHANGE> Added payment limit check for top-up
+
+            document.getElementById('balancePayButton').style.display = 'none';
+
+            closeTopUpModal();
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function payWithBalance() {
+            if (userBalance >= currentPaymentAmount) {
+                userBalance -= currentPaymentAmount;
+                updateBalanceDisplay();
+                
+                showNotification('Оплата успешно выполнена с баланса!');
+                
+                cart = [];
+                updateCartCount();
+                
+                closePayment();
+                
+                currentPaymentAmount = 0;
+            } else {
+                alert('Недостаточно средств на балансе');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                document.getElementById('themeIcon').textContent = '☀️';
+            }
+
+            const savedBalance = localStorage.getItem('userBalance');
+            if (savedBalance) {
+                userBalance = parseFloat(savedBalance);
+                updateBalanceDisplay();
+            }
+
+            document.getElementById('btcRateUSD').textContent = `1 BTC = $${BTC_RATE.toLocaleString('en-US')}`;
+            document.getElementById('btcRateRUB').textContent = `1 BTC = ${BTC_TO_RUB.toLocaleString('ru-RU')} ₽`;
+        });
+
+        renderProducts();
+    </script>
+</body>
+</html>
